@@ -1,0 +1,69 @@
+#
+# AERA Recovery init script for Realme 8 (RMX3085 / nashc / mt6785)
+# Handles UFS preloader symlinks, Trustonic TEE startup, prepdecrypt sequencing,
+# backlight defaults, and GPU/Wi-Fi imports.
+#
+
+import /init.recovery.wifi.rc
+import /vendor/etc/init/init.recovery.aera-gpu.rc
+import /vendor/etc/init/aera-gralloc.rc
+import /vendor/etc/init/prepdecrypt.rc
+import /vendor/etc/init/trustonic.rc
+import /vendor/etc/init/android.hardware.keymaster@4.0-service.trustonic.rc
+
+on init
+    setprop sys.usb.ffs.aio_compat 1
+    setprop sys.usb.configfs 1
+    setprop prepdecrypt.setpatch true
+
+    # Display backlight defaults (matches init.mt6785.power.rc)
+    chmod 0664 /sys/class/leds/lcd-backlight/brightness
+    write /sys/class/leds/lcd-backlight/brightness 1000
+
+    # Prepare mountpoints for Trustonic persistence (read-only/safe in recovery)
+    mkdir /mnt/vendor/persist 0771 system system
+    mkdir /data/vendor/mcRegistry 0775 system system
+
+    # Start gatekeeper HAL early (pairs with libMcGatekeeper.so / gatekeeper.trustonic.so)
+    start vendor.gatekeeper-1-0
+
+on fs
+    wait /dev/block/sda
+    wait /dev/block/sdb
+
+    symlink /dev/block/sda /dev/block/platform/11270000.ufshci/by-name/preloader
+    symlink /dev/block/sdb /dev/block/platform/11270000.ufshci/by-name/preloader_backup
+    symlink /dev/block/sda /dev/block/by-name/preloader
+    symlink /dev/block/sdb /dev/block/by-name/preloader_backup
+
+    # Mali GPU device node
+    chmod 0666 /dev/mali0
+
+    # Trustonic TEE device nodes
+    chmod 0600 /dev/mobicore
+    chmod 0666 /dev/mobicore-user
+
+    # Start MobiCore daemon once persist is mounted (or fallback directory exists)
+    mount ext4 /dev/block/by-name/persist /mnt/vendor/persist ro noatime,nosuid,nodev,barrier=1
+    start mobicore
+
+on post-fs
+    # Ensure AERA graphics allocator is up before native LVGL EGL probing
+    start aera-gralloc
+
+on property:ro.crypto.state=encrypted && property:ro.boot.dynamic_partitions=true
+    start prepdecrypt.vendor
+
+on property:ro.crypto.state=encrypted && property:prepdecrypt.setpatch=true
+    start prepdecrypt.vendor
+
+on property:crypto.ready=1
+    # Start Trustonic Keymaster only AFTER prepdecrypt sets real installed ROM OS/SPL props
+    start vendor.keymaster-4-0-trustonic
+
+on property:hwservicemanager.ready=true
+    setprop sys.boot_completed 1
+
+on boot
+    setprop ro.hardware.kmsetkey trustonic
+    setprop ro.hardware.gatekeeper trustonic

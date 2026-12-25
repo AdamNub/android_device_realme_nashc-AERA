@@ -1,0 +1,9 @@
+# Recovery system properties for Realme 8 (RMX3085 / nashc)
+ro.crypto.volume.filenames_mode=aes-256-cts
+ro.hardware.egl=mali
+ro.hardware.kmsetkey=trustonic
+ro.hardware.gatekeeper=trustonic
+ro.vendor.mtk_trustonic_tee_support=1
+ro.vendor.connsys.dedicated.log.port=bt,wifi,gps,mcu
+persist.sys.usb.config=adb
+ro.usb.uvc.enabled=false

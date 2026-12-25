@@ -1,0 +1,44 @@
+# mount point       fstype    device                                  device2             flags
+/system_image       emmc      /dev/block/mapper/system                                    flags=backup=0;flashimg=1;display="System Image"
+/vendor_image       emmc      /dev/block/mapper/vendor                                    flags=backup=0;flashimg=1;display="Vendor Image"
+/product_image      emmc      /dev/block/mapper/product                                   flags=backup=0;flashimg=1;display="Product Image"
+/system_ext_image   emmc      /dev/block/mapper/system_ext                                flags=backup=0;flashimg=1;display="System Ext Image"
+/odm_image          emmc      /dev/block/mapper/odm                                       flags=backup=0;flashimg=1;display="ODM Image"
+
+/recovery           emmc      /dev/block/by-name/recovery                                 flags=display="Recovery";backup=1;flashimg=1
+/boot               emmc      /dev/block/by-name/boot                                     flags=display="Boot";backup=1;flashimg=1
+/dtbo               emmc      /dev/block/by-name/dtbo                                     flags=display="DTBO";backup=1;flashimg=1
+/vbmeta             emmc      /dev/block/by-name/vbmeta                                   flags=display="VBMeta";backup=1;flashimg=1
+/vbmeta_system      emmc      /dev/block/by-name/vbmeta_system                            flags=display="VBMeta System";backup=1;flashimg=1
+/vbmeta_vendor      emmc      /dev/block/by-name/vbmeta_vendor                            flags=display="VBMeta Vendor";backup=1;flashimg=1
+
+/cache              ext4      /dev/block/by-name/cache                                    flags=display="Cache";wipeingui
+/metadata           ext4      /dev/block/by-name/metadata                                 flags=display="Metadata"
+/data               f2fs      /dev/block/by-name/userdata                                 flags=fileencryption=aes-256-xts:aes-256-cts:v2+inlinecrypt_optimized,keydirectory=/metadata/vold/metadata_encryption,fsverity
+
+/persist            ext4      /dev/block/by-name/persist                                  flags=display="Persist";fsflags=ro
+/persist_image      emmc      /dev/block/by-name/persist                                  flags=display="Persist Image";backup=1;flashimg=1
+/protect_f          ext4      /dev/block/by-name/protect1                                 flags=display="Protect_f";backup=1
+/protect_s          ext4      /dev/block/by-name/protect2                                 flags=display="Protect_s";backup=1;subpartitionof=/protect_f
+/nvdata             ext4      /dev/block/by-name/nvdata                                   flags=display="NVData";backup=1
+/nvcfg              ext4      /dev/block/by-name/nvcfg                                    flags=display="NVConfig";backup=1;subpartitionof=/nvdata
+/nvram              emmc      /dev/block/by-name/nvram                                    flags=display="NVRAM";backup=1
+/proinfo            emmc      /dev/block/by-name/proinfo                                  flags=display="ProInfo";backup=1
+/oplusreserve2      ext4      /dev/block/by-name/oplusreserve2                            flags=display="OplusReserve2";fsflags=ro
+/misc               emmc      /dev/block/by-name/misc                                     flags=display="Misc"
+/logo               emmc      /dev/block/by-name/logo                                     flags=display="Logo";backup=1;flashimg=1
+/bootloader         emmc      /dev/block/by-name/lk                                       flags=display="Bootloader (lk)";backup=1
+/bootloader2        emmc      /dev/block/by-name/lk2                                      flags=display="Bootloader2 (lk2)";backup=1;subpartitionof=/bootloader
+/tee1               emmc      /dev/block/by-name/tee1                                     flags=display="TEE1";backup=1
+/tee2               emmc      /dev/block/by-name/tee2                                     flags=display="TEE2";backup=1;subpartitionof=/tee1
+/md1img             emmc      /dev/block/by-name/md1img                                   flags=display="Modem (md1img)";backup=1
+/scp1               emmc      /dev/block/by-name/scp1                                     flags=display="SCP1";backup=1
+/scp2               emmc      /dev/block/by-name/scp2                                     flags=display="SCP2";backup=1;subpartitionof=/scp1
+/spmfw              emmc      /dev/block/by-name/spmfw                                    flags=display="SPMFW";backup=1
+/sspm_1             emmc      /dev/block/by-name/sspm_1                                   flags=display="SSPM1";backup=1
+/sspm_2             emmc      /dev/block/by-name/sspm_2                                   flags=display="SSPM2";backup=1;subpartitionof=/sspm_1
+/audio_dsp          emmc      /dev/block/by-name/audio_dsp                                flags=display="Audio DSP";backup=1
+/frp                emmc      /dev/block/by-name/frp                                      flags=display="FRP"
+
+/external_sd        auto      /dev/block/mmcblk0p1     /dev/block/mmcblk0                 flags=display="MicroSD Card";storage;wipeingui;removable
+/usb_otg            auto      /dev/block/sdg1          /dev/block/sdg                     flags=display="USB OTG";storage;wipeingui;removable

@@ -1,0 +1,6 @@
+# Mali Valhall r32p1 runtime library path (includes mt6785/ for libdpframework.so & libpq_prot.so)
+on early-init
+    export LD_LIBRARY_PATH /vendor/lib64:/vendor/lib64/egl:/vendor/lib64/mt6785:/system/lib64
+
+on post-fs-data
+    mkdir /data/vendor/gpu 0770 root root

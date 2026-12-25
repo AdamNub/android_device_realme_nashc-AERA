@@ -1,0 +1,72 @@
+#
+# AERA Recovery WLAN init for Realme 8 (nashc / mt6785)
+# Kernel has CONFIG_WLAN_DRV_BUILD_IN=y; firmware is loaded via wmt_loader / wmt_launcher
+# and STA mode is activated via /dev/wmtWifi.
+#
+
+service wmt_loader /vendor/bin/wmt_loader
+    class core
+    user root
+    group root system
+    oneshot
+    disabled
+    seclabel u:r:recovery:s0
+
+service wmt_launcher /vendor/bin/wmt_launcher -p /vendor/firmware/ -o 1
+    class core
+    user root
+    group root system
+    disabled
+    seclabel u:r:recovery:s0
+
+service aera-wlan-ready /system/bin/sh -c "
+    i=0
+    while [ ! -e /dev/wmtWifi ] && [ \$i -lt 30 ]; do
+        sleep 1
+        i=\$((i + 1))
+    done
+    if [ -e /dev/wmtWifi ]; then
+        echo 1 > /dev/wmtWifi
+        sleep 1
+        echo STA > /dev/wmtWifi
+    fi
+    j=0
+    while [ ! -e /sys/class/net/wlan0 ] && [ \$j -lt 15 ]; do
+        sleep 1
+        j=\$((j + 1))
+    done
+    if [ -e /sys/class/net/wlan0 ]; then
+        setprop wifi.driver.ready true
+    fi
+"
+    disabled
+    oneshot
+    user root
+    group root system wifi
+    seclabel u:r:recovery:s0
+
+service wpa_supplicant /system/bin/wpa_supplicant -Dnl80211 -iwlan0 -O/tmp/recovery/sockets -c/vendor/etc/wifi/wpa_supplicant.conf
+    disabled
+    seclabel u:r:recovery:s0
+
+on property:twrp.decrypt.done=true
+    start wmt_loader
+    start wmt_launcher
+    start aera-wlan-ready
+
+on property:ro.crypto.state=unencrypted
+    start wmt_loader
+    start wmt_launcher
+    start aera-wlan-ready
+
+on property:wifi.driver.ready=true
+    mkdir /tmp/recovery 0777 root root
+    mkdir /tmp/recovery/sockets 0777 root root
+    start wpa_supplicant
+
+on property:sys.aera.wlan.up=1
+    setprop sys.aera.wlan.up 0
+    mkdir /tmp/recovery 0777 root root
+    mkdir /tmp/recovery/sockets 0777 root root
+    start aera-wlan-ready
+    start wpa_supplicant
