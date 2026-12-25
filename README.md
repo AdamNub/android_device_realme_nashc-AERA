@@ -14,7 +14,7 @@ Generated from:
 - `AdamNub/android_device_realme_nashc` (`rr-17.0`)
 - `AdamNub/android_vendor_realme_nashc` (`rr-17.0`)
 - `AdamNub/android_kernel_realme_nashc` (`nashc_defconfig`, `rr-17.0`)
-- `pradeepdhibar/android_hardware_mediatek` (`lineage-23.2-nashc`)
+- `AdamNub/android_hardware_mediatek` (`aera-16.0`)
 - AERA Recovery Project references (`aera-16.0`: `android_bootable_recovery`, `android_vendor_recovery`, `infiniti`, `instantnoodlep`)
 
 ## Local Manifest (`.repo/local_manifests/nashc.xml`)
@@ -29,9 +29,9 @@ Generated from:
              remote="github"
              revision="aera-16.0" />
     <project path="hardware/mediatek"
-             name="pradeepdhibar/android_hardware_mediatek"
+             name="AdamNub/android_hardware_mediatek"
              remote="github"
-             revision="lineage-23.2-nashc" />
+             revision="aera-16.0" />
 </manifest>
 ```
 
@@ -60,7 +60,8 @@ repo init -u https://github.com/AERA-Recovery/android_manifest -b aera-16.0
 repo sync -c -j$(nproc)
 
 # Place prebuilt Image.gz (+ dtb.img / dtbo.img) in device/realme/nashc/prebuilt/
-# (AERA's minimal manifest does not ship Lineage inline kernel build tasks.)
+# Use kernel tree to build kernel
+# (AERA's minimal manifest can ship Lineage inline kernel build tasks.)
 
 # Build
 export AERA_BUILD_DEVICE=nashc

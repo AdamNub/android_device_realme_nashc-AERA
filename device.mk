@@ -22,7 +22,7 @@ PRODUCT_PACKAGES += \
 
 # Preloader block device helper for MediaTek UFS
 PRODUCT_PACKAGES += \
-    create_pl_dev.recovery
+    create_pl_dev
 
 # Gatekeeper HAL service (pairs with bundled vendor libMcGatekeeper.so / gatekeeper.trustonic.so)
 PRODUCT_PACKAGES += \
