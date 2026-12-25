@@ -56,7 +56,11 @@ PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
 PRODUCT_ENABLE_UFFD_GC := false
 
 # Soong namespaces
-PRODUCT_SOONG_NAMESPACES += $(LOCAL_PATH)
+# Requires hardware/mediatek from:
+#   https://github.com/pradeepdhibar/android_hardware_mediatek (branch: lineage-23.2-nashc)
+PRODUCT_SOONG_NAMESPACES += \
+    $(LOCAL_PATH) \
+    hardware/mediatek
 
 # Inherit AERA product configuration
 $(call inherit-product, $(LOCAL_PATH)/aera_nashc.mk)

@@ -58,9 +58,9 @@ BOARD_DTB_OFFSET := 0x0bc08000
 BOARD_BOOT_HEADER_VERSION := 2
 BOARD_INCLUDE_DTB_IN_BOOTIMG := true
 BOARD_KERNEL_SEPARATED_DTBO := true
-BOARD_INCLUDE_RECOVERY_DTBO := true
 
-# Use prebuilt kernel/DTB/DTBO if placed in prebuilt/, otherwise build from source.
+# Use prebuilt kernel/DTB/DTBO if placed in prebuilt/ (recommended for AERA's
+# minimal manifest, which does not ship Lineage inline kernel build tasks).
 ifneq ($(wildcard $(DEVICE_PATH)/prebuilt/Image.gz),)
 TARGET_NO_KERNEL := false
 TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/prebuilt/Image.gz
@@ -71,11 +71,14 @@ BOARD_MKBOOTIMG_ARGS += --dtb $(TARGET_PREBUILT_DTB)
 endif
 ifneq ($(wildcard $(DEVICE_PATH)/prebuilt/dtbo.img),)
 BOARD_PREBUILT_DTBOIMAGE := $(DEVICE_PATH)/prebuilt/dtbo.img
+BOARD_INCLUDE_RECOVERY_DTBO := true
 endif
 ifneq ($(wildcard $(DEVICE_PATH)/prebuilt/recovery_dtbo.img),)
 BOARD_PREBUILT_RECOVERY_DTBOIMAGE := $(DEVICE_PATH)/prebuilt/recovery_dtbo.img
+BOARD_INCLUDE_RECOVERY_DTBO := true
 endif
 else
+BOARD_INCLUDE_RECOVERY_DTBO := true
 TARGET_KERNEL_SOURCE := kernel/realme/nashc
 TARGET_KERNEL_CONFIG := nashc_defconfig
 TARGET_KERNEL_CLANG_COMPILE := true
@@ -191,9 +194,9 @@ TARGET_RECOVERY_DEVICE_MODULES += debuggerd strace
 RECOVERY_BINARY_SOURCE_FILES += $(TARGET_OUT_EXECUTABLES)/debuggerd
 RECOVERY_BINARY_SOURCE_FILES += $(TARGET_OUT_EXECUTABLES)/strace
 
-# Legacy MediaTek ION allocator helper required by Mali / gralloc on 4.19
+# ION allocator library used by Mali / gralloc on Linux 4.19
+# (Note: AERA's manifest ships AOSP system/memory/libion, not Lineage's legacy_impl fork.)
 TARGET_RECOVERY_DEVICE_MODULES += libion
-$(call soong_config_set_bool,libion,legacy_impl,true)
 
 # Language
 AERA_DEFAULT_LANGUAGE := en

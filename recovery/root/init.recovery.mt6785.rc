@@ -43,16 +43,15 @@ on fs
     chmod 0600 /dev/mobicore
     chmod 0666 /dev/mobicore-user
 
-    # Start MobiCore daemon once persist is mounted (or fallback directory exists)
+    # Mount persist read-only during initial bring-up to avoid modifying Trustonic SFS data.
+    # If recovery.log/logcat reports EROFS from mcDriverDaemon on failure_records.dat or Store_1.tf,
+    # revisit this mount option after backing up persist.
     mount ext4 /dev/block/by-name/persist /mnt/vendor/persist ro noatime,nosuid,nodev,barrier=1
     start mobicore
 
 on post-fs
     # Ensure AERA graphics allocator is up before native LVGL EGL probing
     start aera-gralloc
-
-on property:ro.crypto.state=encrypted && property:ro.boot.dynamic_partitions=true
-    start prepdecrypt.vendor
 
 on property:ro.crypto.state=encrypted && property:prepdecrypt.setpatch=true
     start prepdecrypt.vendor

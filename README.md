@@ -14,7 +14,28 @@ Generated from:
 - `AdamNub/android_device_realme_nashc` (`rr-17.0`)
 - `AdamNub/android_vendor_realme_nashc` (`rr-17.0`)
 - `AdamNub/android_kernel_realme_nashc` (`nashc_defconfig`, `rr-17.0`)
+- `pradeepdhibar/android_hardware_mediatek` (`lineage-23.2-nashc`)
 - AERA Recovery Project references (`aera-16.0`: `android_bootable_recovery`, `android_vendor_recovery`, `infiniti`, `instantnoodlep`)
+
+## Local Manifest (`.repo/local_manifests/nashc.xml`)
+
+`create_pl_dev.recovery` and `android.hardware.health-service.mediatek-recovery` come from `hardware/mediatek`, which is not in the default AERA manifest:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+    <project path="device/realme/nashc"
+             name="AdamNub/android_device_realme_nashc-AERA"
+             remote="github"
+             revision="aera-16.0" />
+    <project path="hardware/mediatek"
+             name="pradeepdhibar/android_hardware_mediatek"
+             remote="github"
+             revision="lineage-23.2-nashc" />
+</manifest>
+```
+
+> Note: `hardware/mediatek/Android.bp` imports the `hardware/google/interfaces` and `hardware/google/pixel` Soong namespaces. If Soong warns or fails on missing imports in a minimal AERA sync, verify those directories exist or remove unused imports/subdirs not needed by `create_pl_dev` and `aidl/health`.
 
 ## What is included
 
@@ -35,14 +56,11 @@ Generated from:
 # Clone AERA Recovery source (aera-16.0)
 mkdir -p ~/AERA_16.0 && cd ~/AERA_16.0
 repo init -u https://github.com/AERA-Recovery/android_manifest -b aera-16.0
+# Add .repo/local_manifests/nashc.xml above, then sync:
 repo sync -c -j$(nproc)
 
-# Place this tree at device/realme/nashc
-git clone <this-repo-or-copy> device/realme/nashc
-
-# Option A (recommended for fast recovery builds): place Image.gz (+ dtb.img / dtbo.img)
-# in device/realme/nashc/prebuilt/
-# Option B: clone your kernel source to kernel/realme/nashc (branch rr-17.0)
+# Place prebuilt Image.gz (+ dtb.img / dtbo.img) in device/realme/nashc/prebuilt/
+# (AERA's minimal manifest does not ship Lineage inline kernel build tasks.)
 
 # Build
 export AERA_BUILD_DEVICE=nashc
@@ -57,11 +75,12 @@ Output will be written to `out/target/product/nashc/recovery.img`.
 
 This tree is **untested on hardware** — verify these items after first boot using `adb pull /tmp/recovery.log`, `adb logcat -d -b all`, and `adb shell dmesg`:
 
-1. **Kernel & boot**: Confirm `nashc_defconfig` or prebuilt `Image.gz` + `dtb.img` + `dtbo.img` boots cleanly (Linux 4.19 non-GKI). Note that `AERA_ENABLE_ROOT_MANAGER=0` because AERA's bundled KernelSU/Next/SukiSU modules target GKI kernels only; continue using your `KernelSU-Next-Builder-` non-GKI kernel workflow if you want root.
+1. **Kernel & boot**: Place prebuilt `Image.gz` + `dtb.img` + `dtbo.img` in `prebuilt/` (Linux 4.19 non-GKI). Note that `AERA_ENABLE_ROOT_MANAGER=0` because AERA's bundled KernelSU/Next/SukiSU modules target GKI kernels only; continue using your `KernelSU-Next-Builder-` non-GKI kernel workflow if you want root.
 2. **Backlight range**: `AERA_DEFAULT_BRIGHTNESS := 1000` matches `init.mt6785.power.rc`, and `AERA_MAX_BRIGHTNESS := 2047` is set as a safe starting value — confirm via `cat /sys/class/leds/lcd-backlight/max_brightness`.
-3. **Decryption**: Confirm `prepdecrypt` logs the real ROM `ro.build.version.release` / `ro.build.version.security_patch` / `ro.vendor.build.security_patch` before `vendor.keymaster-4-0-trustonic` starts. Test both locked (PIN/pattern) and no-passcode devices.
-4. **Mali GPU rendering**: Check `recovery.log` for zero-copy native-buffer GPU initialization and verify `libGLES_mali.so` + `aera-gralloc` start without missing symbols (especially `libion.so` / `libdmabufheap.so` / `libdpframework.so`).
+3. **Decryption**: Confirm `prepdecrypt` logs the real ROM `ro.build.version.release` / `ro.build.version.security_patch` / `ro.vendor.build.security_patch` before `vendor.keymaster-4-0-trustonic` starts. If `mcDriverDaemon` logs `EROFS` on `/mnt/vendor/persist`, revisit the `ro` mount option only after backing up `persist`.
+4. **Mali GPU rendering & `libion`**: Check `recovery.log` for zero-copy native-buffer GPU initialization and verify `libGLES_mali.so` + `aera-gralloc` start cleanly with AERA's AOSP `libion.so` / `libdmabufheap.so` / `libdpframework.so`.
 5. **Wi-Fi**: Confirm `wmt_loader`, `wmt_launcher`, `/dev/wmtWifi`, and `wlan0` come up post-decrypt and that MAC address stays stable across boots.
-6. **CPU temperature node**: `AERA_CUSTOM_CPU_TEMP_PATH` is commented out; check which `/sys/class/thermal/thermal_zoneX/type` reads `mtktscpu` and uncomment it.
-7. **Linux 4.19 bionic patch**: If you encounter subprocess/network issues tied to `POSIX_SPAWN_CLOEXEC_DEFAULT` on 4.19 (like in your ROM tree), apply `AdamNub/bionic-patches-for-nashc` in the AERA `bionic/` repo.
-8. **Safety**: Always keep a known-good stock/TWRP `recovery.img` and back up important data before testing decryption or flashing.
+6. **Vibrator (optional)**: `pradeepdhibar/android_hardware_mediatek` ships `android.hardware.vibrator-service.mediatek` as `vendor: true` (not `recovery_available: true`), so haptics are left unconfigured until adapted for recovery.
+7. **CPU temperature node**: `AERA_CUSTOM_CPU_TEMP_PATH` is commented out; check which `/sys/class/thermal/thermal_zoneX/type` reads `mtktscpu` and uncomment it.
+8. **Linux 4.19 bionic patch**: If you encounter subprocess/network issues tied to `POSIX_SPAWN_CLOEXEC_DEFAULT` on 4.19 (like in your ROM tree), apply `AdamNub/bionic-patches-for-nashc` in the AERA `bionic/` repo.
+9. **Safety**: Always keep a known-good stock/TWRP `recovery.img` and back up important data before testing decryption or flashing.
